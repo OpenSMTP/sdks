@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OpenSMTP/.github/main/assets/logo-wordmark-ondark.png">
+  <img alt="OpenSMTP" src="https://raw.githubusercontent.com/OpenSMTP/.github/main/assets/logo-wordmark-onlight.png" width="360">
+</picture>
+
 # OpenSMTP for Python
 
 **A self-hosted mail delivery engine for developers who want the reliability of modern email infrastructure without relying on third-party email platforms - now in Python.**
