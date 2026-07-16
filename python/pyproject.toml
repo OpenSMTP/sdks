@@ -1,0 +1,111 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opensmtp"
+version = "1.0.0"
+description = "The universal local mail engine: send email directly from your own infrastructure, no third-party API."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Levi Chinecherem" }]
+keywords = ["smtp", "email", "mail", "dkim", "mime", "transactional", "relay"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Email",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+# Runtime dependencies: none. The SDK is pure standard library on purpose, so a
+# `pip install opensmtp` pulls in nothing else.
+dependencies = []
+
+[project.urls]
+Homepage = "https://opensmtp.dev"
+Documentation = "https://opensmtp.dev/docs"
+Source = "https://github.com/OpenSMTP/sdks"
+Engine = "https://github.com/OpenSMTP/core"
+Issues = "https://github.com/OpenSMTP/sdks/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "mypy>=1.0",
+    "ruff>=0.1",
+    "build>=1.0",
+]
+
+[project.scripts]
+opensmtp = "opensmtp.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["opensmtp"]
+
+# Ship the type marker and any bundled engine binaries with the wheel.
+[tool.hatch.build.targets.wheel.force-include]
+"opensmtp/py.typed" = "opensmtp/py.typed"
+
+[tool.hatch.build.targets.wheel.shared-data]
+
+[tool.hatch.build]
+artifacts = [
+    "opensmtp/_bin/**/opensmtp",
+    "opensmtp/_bin/**/opensmtp.exe",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/opensmtp",
+    "/examples",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+]
+
+[tool.mypy]
+# The library supports Python 3.8 at runtime (typing-module generics, __future__
+# annotations). The type-checker itself runs on a newer interpreter; the code uses no
+# syntax that would type-check differently across those versions.
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+files = ["opensmtp"]
+
+[tool.ruff]
+target-version = "py38"
+line-length = 100
+src = ["opensmtp", "tests", "examples"]
+
+[tool.ruff.lint]
+# UP (pyupgrade) is intentionally omitted: this package targets Python 3.8 and uses
+# typing-module generics (Dict/Optional/...) both in annotations and as runtime type
+# aliases, which pyupgrade would rewrite into 3.9+/3.10+ syntax.
+select = ["E", "F", "W", "I", "N", "B", "A", "C4", "S", "RUF"]
+ignore = [
+    "S603",  # subprocess call: the whole point of this SDK is to spawn the engine
+    "S404",  # importing subprocess is intentional
+    "S101",  # asserts are used as type-narrowing guards on internal invariants
+    "A001",  # ConnectionError/TimeoutError deliberately mirror the protocol names
+    "A002",
+    "A004",
+    "RUF022",  # __all__ is grouped by purpose, not sorted alphabetically
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S603", "S310", "N802", "E501"]
+"examples/*" = ["S105", "S106", "T201", "INP001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opensmtp.dev/schemas/v1/send-request.schema.json",
+  "title": "OpenSMTP send request",
+  "description": "Body of POST /v1/send and POST /v1/render (protocol v1, section 4.1). At least one of text_body or html_body must be present and non-empty.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["from", "to"],
+  "anyOf": [
+    { "required": ["text_body"] },
+    { "required": ["html_body"] }
+  ],
+  "properties": {
+    "from": {
+      "type": "string",
+      "format": "email",
+      "description": "RFC 5322 addr-spec, no display name. Use from_name for the display name."
+    },
+    "to": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "format": "email" }
+    },
+    "from_name": {
+      "type": "string",
+      "description": "Display name; RFC 2047 encoded when non-ASCII. Must not contain CR or LF."
+    },
+    "cc": {
+      "type": "array",
+      "items": { "type": "string", "format": "email" }
+    },
+    "bcc": {
+      "type": "array",
+      "description": "Stripped from headers, kept in RCPT TO.",
+      "items": { "type": "string", "format": "email" }
+    },
+    "reply_to": { "type": "string", "format": "email" },
+    "return_path": {
+      "type": "string",
+      "format": "email",
+      "description": "Envelope sender. Defaults to `from`."
+    },
+    "subject": {
+      "type": "string",
+      "description": "Must not contain CR or LF (header injection is rejected, not sanitized)."
+    },
+    "text_body": { "type": "string" },
+    "html_body": { "type": "string" },
+    "headers": {
+      "type": "object",
+      "description": "Custom headers. May not override binary-owned headers (From, To, Cc, Bcc, Subject, Date, Message-ID, MIME-Version, Content-Type, Content-Transfer-Encoding, DKIM-Signature). Values must not contain CR or LF.",
+      "additionalProperties": { "type": "string" }
+    },
+    "attachments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/attachment" }
+    },
+    "inline_images": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/inlineImage" }
+    },
+    "strategy": {
+      "type": "string",
+      "enum": ["direct", "relay", "auto"],
+      "description": "Per-request override of OPENSMTP_STRATEGY."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "24h TTL. A repeat with a seen key replays the original result (section 10)."
+    },
+    "async": {
+      "type": "boolean",
+      "default": false,
+      "description": "When true, /v1/send returns 202 + job_id instead of blocking (section 12.1)."
+    },
+    "skip_suppression": {
+      "type": "boolean",
+      "default": false,
+      "description": "Send even if the recipient is on the local hard-bounce suppression list (section 14.1)."
+    },
+    "unsubscribe": {
+      "type": "object",
+      "description": "RFC 8058 one-click unsubscribe (section 17). Required for bulk mail to Gmail/Yahoo.",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["url"] }, { "required": ["mailto"] }],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "mailto": { "type": "string", "format": "email" }
+      }
+    },
+    "tracking": {
+      "type": "object",
+      "description": "Self-hosted open/click tracking (section 15). No-ops without base_url. Off by default.",
+      "additionalProperties": false,
+      "properties": {
+        "opens": { "type": "boolean", "default": false },
+        "clicks": { "type": "boolean", "default": false },
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The user's own tracking endpoint. No default; tracking is inert without it."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filename"],
+      "oneOf": [{ "required": ["content"] }, { "required": ["path"] }],
+      "properties": {
+        "filename": { "type": "string" },
+        "content_type": {
+          "type": "string",
+          "description": "Sniffed from filename when omitted."
+        },
+        "content": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "description": "Inline base64 bytes."
+        },
+        "path": {
+          "type": "string",
+          "description": "Local file streamed from disk, never buffered (section 16). Confined to OPENSMTP_ATTACHMENT_ROOT when set."
+        }
+      }
+    },
+    "inlineImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cid", "filename"],
+      "oneOf": [{ "required": ["content"] }, { "required": ["path"] }],
+      "properties": {
+        "cid": {
+          "type": "string",
+          "description": "Unique per message. Reference as <img src=\"cid:...\">."
+        },
+        "filename": { "type": "string" },
+        "content_type": { "type": "string" },
+        "content": { "type": "string", "contentEncoding": "base64" },
+        "path": { "type": "string" }
+      }
+    }
+  }
+}

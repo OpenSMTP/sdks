@@ -1,0 +1,10 @@
+# Test binaries and build output
+*.test
+*.out
+/bin/
+
+# Bundled/downloaded engine binary cache is in os.UserCacheDir, not here
+
+# OS / editor
+.DS_Store
+*.swp

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opensmtp.dev/schemas/v1/error.schema.json",
+  "title": "OpenSMTP error response",
+  "description": "Error body shared by every failing endpoint (protocol v1, section 5). SDKs map `error.code` onto a native exception type and must never parse `error.message`.",
+  "type": "object",
+  "required": ["ok", "error"],
+  "properties": {
+    "ok": { "const": false },
+    "error": {
+      "type": "object",
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": { "$ref": "#/$defs/errorCode" },
+        "message": {
+          "type": "string",
+          "description": "Human-facing. May change between versions; never branch on it."
+        },
+        "retryable": {
+          "type": "boolean",
+          "description": "The field callers should branch on for whether re-sending can help."
+        },
+        "smtp_code": { "type": "integer", "description": "The remote SMTP status, when one was received." },
+        "smtp_enhanced": { "type": "string", "description": "RFC 3463 enhanced status, e.g. 5.1.1." },
+        "recipient": { "type": "string", "format": "email" },
+        "attempts": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "errorCode": {
+      "type": "string",
+      "enum": [
+        "VALIDATION_ERROR",
+        "AUTH_REQUIRED",
+        "DNS_ERROR",
+        "CONNECTION_ERROR",
+        "TLS_ERROR",
+        "RELAY_AUTH_ERROR",
+        "SMTP_TEMPORARY",
+        "SMTP_PERMANENT",
+        "DKIM_ERROR",
+        "RATE_LIMITED",
+        "SUPPRESSED",
+        "TIMEOUT",
+        "INTERNAL"
+      ]
+    },
+    "bounceReason": {
+      "description": "Stable enum on delivery/bounce events (section 14). Referenced by webhook and job payloads, not by this error body.",
+      "type": "string",
+      "enum": [
+        "mailbox_not_found",
+        "mailbox_full",
+        "domain_not_found",
+        "policy_rejected",
+        "spam_content",
+        "spam_reputation",
+        "rate_limited",
+        "greylisted",
+        "relay_denied",
+        "tls_required",
+        "message_too_large",
+        "unknown"
+      ]
+    }
+  }
+}

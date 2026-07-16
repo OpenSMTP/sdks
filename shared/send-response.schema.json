@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opensmtp.dev/schemas/v1/send-response.schema.json",
+  "title": "OpenSMTP send response",
+  "description": "Successful responses from /v1/send, /v1/render, and the async job/partial-delivery variants (protocol v1, sections 4.1, 4.2, 5.1, 12.1). Error responses use error.schema.json.",
+  "oneOf": [
+    { "$ref": "#/$defs/sendResult" },
+    { "$ref": "#/$defs/renderResult" },
+    { "$ref": "#/$defs/asyncAck" },
+    { "$ref": "#/$defs/partialDelivery" }
+  ],
+  "$defs": {
+    "sendResult": {
+      "type": "object",
+      "description": "200 from a synchronous /v1/send.",
+      "required": ["ok", "message_id", "strategy_used", "accepted"],
+      "properties": {
+        "ok": { "const": true },
+        "message_id": { "type": "string" },
+        "strategy_used": { "type": "string", "enum": ["direct", "relay"] },
+        "accepted": { "type": "array", "items": { "type": "string", "format": "email" } },
+        "mx_host": { "type": "string" },
+        "attempts": { "type": "integer", "minimum": 1 },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "dkim_signed": { "type": "boolean" },
+        "idempotent_replay": {
+          "type": "boolean",
+          "description": "Present and true when the response is replayed from an idempotency key (section 10)."
+        },
+        "tls": {
+          "type": "object",
+          "properties": {
+            "used": { "type": "boolean" },
+            "version": { "type": "string" },
+            "verified": { "type": "boolean" }
+          },
+          "required": ["used"]
+        }
+      }
+    },
+    "renderResult": {
+      "type": "object",
+      "description": "200 from /v1/render. Nothing is sent.",
+      "additionalProperties": false,
+      "required": ["ok", "message_id", "size_bytes", "mime"],
+      "properties": {
+        "ok": { "const": true },
+        "message_id": { "type": "string" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "mime": { "type": "string" },
+        "dkim_signed": { "type": "boolean" }
+      }
+    },
+    "asyncAck": {
+      "type": "object",
+      "description": "202 from /v1/send with async=true, or an item of /v1/send/batch.",
+      "required": ["ok", "job_id", "status"],
+      "properties": {
+        "ok": { "const": true },
+        "job_id": { "type": "string" },
+        "status": { "$ref": "#/$defs/jobStatus" },
+        "message_id": { "type": "string" }
+      }
+    },
+    "partialDelivery": {
+      "type": "object",
+      "description": "207 when some recipients are accepted and others rejected (section 5.1).",
+      "required": ["ok", "code", "accepted", "rejected"],
+      "properties": {
+        "ok": { "const": false },
+        "code": { "const": "PARTIAL_DELIVERY" },
+        "message_id": { "type": "string" },
+        "accepted": { "type": "array", "items": { "type": "string", "format": "email" } },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["recipient"],
+            "properties": {
+              "recipient": { "type": "string", "format": "email" },
+              "smtp_code": { "type": "integer" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "jobStatus": {
+      "type": "string",
+      "enum": ["queued", "sending", "sent", "failed", "deferred", "cancelled"]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "name": "opensmtp",
+  "version": "1.0.0",
+  "description": "The universal local mail engine for Node.js. Send transactional and HTML email straight from your own infrastructure - no cloud API, no monthly bill, zero runtime dependencies.",
+  "keywords": [
+    "smtp",
+    "email",
+    "mail",
+    "mailer",
+    "transactional-email",
+    "html-email",
+    "dkim",
+    "nodemailer-alternative",
+    "sendgrid-alternative",
+    "self-hosted"
+  ],
+  "homepage": "https://opensmtp.dev",
+  "bugs": {
+    "url": "https://github.com/OpenSMTP/sdks/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenSMTP/sdks.git",
+    "directory": "node"
+  },
+  "license": "MIT",
+  "author": "Levi Chinecherem",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "opensmtp": "./bin/opensmtp.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build",
+    "postinstall": "node ./scripts/postinstall.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.9.0",
+    "@types/node": "^20.14.0",
+    "eslint": "^9.9.0",
+    "tsup": "^8.2.0",
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^2.0.0"
+  }
+}

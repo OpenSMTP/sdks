@@ -1,0 +1,21 @@
+# Build artifacts
+/dist/
+/build/
+*.egg-info/
+*.egg
+
+# Bundled/downloaded binaries (populated at build or first use)
+opensmtp/_bin/*/opensmtp
+opensmtp/_bin/*/opensmtp.exe
+
+# Caches
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# OS
+.DS_Store

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "/usr/bin/python3" "/home/semantic/antmight/Developments/Solutions/OpenSMTP/opensmtp/sdks/python/tests/stub_engine.py" "$@"

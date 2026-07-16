@@ -1,0 +1,6 @@
+include LICENSE
+include README.md
+include opensmtp/py.typed
+recursive-include opensmtp/_bin *
+recursive-include examples *.py
+recursive-include tests *.py

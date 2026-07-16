@@ -1,0 +1,20 @@
+# Source and build tooling - the published package ships `dist/` only.
+src/
+test/
+examples/
+*.config.ts
+*.config.js
+tsconfig.json
+tsconfig.*.json
+eslint.config.js
+vitest.config.ts
+tsup.config.ts
+
+# Dev artifacts
+coverage/
+node_modules/
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Keep dist, bin, scripts, README, LICENSE (see package.json "files").
