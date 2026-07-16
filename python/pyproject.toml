@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "opensmtp"
 version = "1.0.0"
-description = "The universal local mail engine: send email directly from your own infrastructure, no third-party API."
+description = "A self-hosted mail delivery engine for developers who want the reliability of modern email infrastructure (durable queues, DKIM, retries, bounce handling) without relying on third-party email platforms."
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }

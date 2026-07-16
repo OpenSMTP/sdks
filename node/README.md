@@ -1,8 +1,8 @@
 # opensmtp
 
 <p align="center">
-  <em>The universal local mail engine for Node.js.</em><br />
-  Send transactional and HTML email straight from your own infrastructure - no cloud API, no monthly bill, zero runtime dependencies.
+  <em>A self-hosted mail delivery engine for Node.js.</em><br />
+  The reliability of modern email infrastructure - durable queues, DKIM, retries, bounce handling - without relying on third-party email platforms. Zero runtime dependencies.
 </p>
 
 <p align="center">

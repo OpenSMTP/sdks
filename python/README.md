@@ -2,7 +2,7 @@
 
 # OpenSMTP for Python
 
-**The universal local mail engine - send email straight from your own infrastructure, no third-party API.**
+**A self-hosted mail delivery engine for developers who want the reliability of modern email infrastructure without relying on third-party email platforms - now in Python.**
 
 [![PyPI version](https://img.shields.io/pypi/v/opensmtp.svg)](https://pypi.org/project/opensmtp/)
 [![Python versions](https://img.shields.io/pypi/pyversions/opensmtp.svg)](https://pypi.org/project/opensmtp/)

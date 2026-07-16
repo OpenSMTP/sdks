@@ -7,9 +7,11 @@
 [![Go Version](https://img.shields.io/github/go-mod/go-version/opensmtp/opensmtp)](https://go.dev/dl/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Send email straight from your Go application - no cloud API, no monthly bill, no
-vendor lock-in. `opensmtp` is the idiomatic Go client for the **OpenSMTP local
-mail engine**: a portable binary that speaks SMTP directly to recipient servers.
+`opensmtp` is the idiomatic Go client for **OpenSMTP**: a self-hosted mail delivery
+engine for developers who want the reliability of modern email infrastructure (durable
+queues, DKIM, smart retries, bounce handling) without relying on third-party email
+platforms. It manages a portable engine binary that speaks SMTP directly to recipient
+servers - no cloud API, no monthly bill, no vendor lock-in.
 This package manages that binary for you and gives you a small, context-first,
 strongly-typed API.
 
